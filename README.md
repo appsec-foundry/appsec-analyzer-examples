@@ -4,14 +4,14 @@ Example security assessments produced by [appsec-analyzer](https://github.com/ap
 
 | Project | Assessment depth | Runtime | Estimated cost (USD) | Findings | Report |
 |---|---|---|---|---|---|
-| [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) | standard | 37 min | 18.15 | 118 | [HTML](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html) |
+| [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) | standard | 41 min | 18.54 | 110 | [HTML](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html) |
 | [DVWA](https://github.com/digininja/DVWA) | standard | 15 min | 5.97 | 60 | [HTML](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.html) |
 
 OWASP Juice Shop is a deliberately vulnerable web application for security training. DVWA (Damn Vulnerable Web Application) is a deliberately vulnerable PHP/MariaDB application for security training.
 
 ## Verified examples
 
-The same two assessments were also run through [appsec-verifier](https://github.com/appsec-foundry/appsec-verifier), which tests selected findings dynamically against a running instance of the application. The annotated reports are the Analyzer reports above with a **Dynamic verification** summary and a verdict, evidence, and proof of concept added to each tested finding. The linked HAR files in `evidence/` hold the recorded requests; credentials and session values are redacted.
+The annotated reports below come from an earlier run (December 6, 2026) than the current Juice Shop report above. The same two assessments were also run through [appsec-verifier](https://github.com/appsec-foundry/appsec-verifier), which tests selected findings dynamically against a running instance of the application. The annotated reports are the Analyzer reports above with a **Dynamic verification** summary and a verdict, evidence, and proof of concept added to each tested finding. The linked HAR files in `evidence/` hold the recorded requests; credentials and session values are redacted.
 
 | Project | Runtime | Estimated cost (USD) | Verified | Undecided | Not verified | Not tested | Unsupported or incomplete | Report |
 |---|---|---|---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Verified findings: Juice Shop T-007 and T-008 (SQL injection in login and produc
 
 ## Report generation
 
-Both reports were generated on December 6, 2026 with AppSec Analyzer v0.1.1.dev0 (Juice Shop from commit `bbcf26970`, DVWA from commit `502ac150c`). Each report's **Run Statistics** appendix lists its command, models, and timing.
+The DVWA report was generated on December 6, 2026 with AppSec Analyzer v0.1.1.dev0 (commit `502ac150c`). The Juice Shop report was generated on December 20, 2026 with AppSec Analyzer v0.2.3.dev0 (analysis v6, build `125e6e13`) from Juice Shop commit `2ce4a9b3f`. Each report's **Run Statistics** appendix lists its command, models, and timing.
 
 ## Reading the examples
 
