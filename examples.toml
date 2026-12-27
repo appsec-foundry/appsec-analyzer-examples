@@ -1,0 +1,22 @@
+# The applications in this repository, in the order of the README.
+# To add one, add a section; the next sync takes its newest runs over.
+#
+#   [name]   the application's name in results/ of matthiasrohr/appsec-analyzer-test
+#   title    heading in the README
+#   stack    languages and frameworks
+#   about    one sentence for readers who do not know the application
+
+[juice-shop]
+title = "OWASP Juice Shop"
+stack = "TypeScript, Express, Angular"
+about = "A deliberately vulnerable web shop for security training."
+
+[dvwa]
+title = "DVWA"
+stack = "PHP, MariaDB"
+about = "Damn Vulnerable Web Application, a deliberately vulnerable application for security training."
+
+[aspgoat]
+title = "AspGoat"
+stack = "C#, ASP.NET Core MVC"
+about = "A deliberately vulnerable ASP.NET Core application with labs for common web weaknesses."

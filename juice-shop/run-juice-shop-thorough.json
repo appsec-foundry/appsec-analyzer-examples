@@ -1,0 +1,131 @@
+{
+  "run": "20261224-170209_dev_66dc4f13",
+  "started": "2026-12-24T17:02:23+00:00",
+  "repository": "https://github.com/juice-shop/juice-shop",
+  "commit": "2ce4a9b3f6eabb27affe2cdb80cee71958142ac2",
+  "assessment": {
+    "commit": "66dc4f132320232dc7a7529fc898e77aa4bbe32a",
+    "seconds": 5339,
+    "usd": 48.38,
+    "findings": "162 · Critical 6 · High 60 · Medium 96",
+    "dependencies": "",
+    "packages": null
+  },
+  "verification": {
+    "commit": "83fc175a35863f2cfd2e9b86ef24e0382e2f7e65",
+    "seconds": 12244,
+    "usd": 21.0,
+    "verdicts": [
+      [
+        16,
+        "verified"
+      ],
+      [
+        1,
+        "verified without exploit"
+      ],
+      [
+        33,
+        "confirmed in code"
+      ],
+      [
+        2,
+        "not verified: blocked by a control"
+      ],
+      [
+        11,
+        "undecided"
+      ],
+      [
+        7,
+        "not tested"
+      ],
+      [
+        92,
+        "unsupported or incomplete"
+      ]
+    ],
+    "verified": [
+      {
+        "id": "T-007",
+        "severity": "Critical",
+        "title": "SQL injection in product search query — routes/search.ts:23"
+      },
+      {
+        "id": "T-006",
+        "severity": "Critical",
+        "title": "SQL injection in login query enables authentication bypass — routes/login.ts:34"
+      },
+      {
+        "id": "T-038",
+        "severity": "High",
+        "title": "NoSQL $where JavaScript injection in product — routes/showProductReviews.ts:36"
+      },
+      {
+        "id": "T-040",
+        "severity": "High",
+        "title": "NoSQL operator injection enables mass review — routes/updateProductReviews.ts:18"
+      },
+      {
+        "id": "T-109",
+        "severity": "Medium → High",
+        "title": "Request-controlled predicate in multi-update — routes/updateProductReviews.ts:17"
+      },
+      {
+        "id": "T-061",
+        "severity": "Critical → Critical",
+        "title": "Stored username evaluated with eval on profile page — routes/userProfile.ts:65"
+      },
+      {
+        "id": "T-062",
+        "severity": "High → Critical",
+        "title": "Server-side eval of stored username on profile page — routes/userProfile.ts:65"
+      },
+      {
+        "id": "T-052",
+        "severity": "High",
+        "title": "Unauthenticated access to server access logs — server.ts:306"
+      },
+      {
+        "id": "T-071",
+        "severity": "High",
+        "title": "Access logs served to unauthenticated callers — server.ts:306"
+      },
+      {
+        "id": "T-141",
+        "severity": "Medium",
+        "title": "Encryption key and log directories listed and served — server.ts:306"
+      },
+      {
+        "id": "T-163",
+        "severity": "Medium → High",
+        "title": "Any authenticated user can read any user record by id — server.ts:395"
+      },
+      {
+        "id": "T-167",
+        "severity": "Medium",
+        "title": "Encryption key directory browsable without authentication — server.ts:301"
+      },
+      {
+        "id": "T-048",
+        "severity": "High",
+        "title": "Request-controlled template layout option allows local file read in data erasure"
+      },
+      {
+        "id": "T-041",
+        "severity": "High",
+        "title": "Input compiled as template source — routes/userProfile.ts:90"
+      },
+      {
+        "id": "T-174",
+        "severity": "Medium → High",
+        "title": "Username interpolated into Pug template source before — routes/userProfile.ts:90"
+      },
+      {
+        "id": "T-094",
+        "severity": "Medium",
+        "title": "Open redirect — routes/redirect.ts:18"
+      }
+    ]
+  }
+}

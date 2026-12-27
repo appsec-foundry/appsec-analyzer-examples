@@ -1,31 +1,163 @@
-# appsec-analyzer examples
+# AppSec Analyzer examples
 
-Example security assessments produced by [appsec-analyzer](https://github.com/appsec-foundry/appsec-analyzer). Each assessment is a self-contained HTML report with architecture, findings, evidence, and proposed mitigations. The report links open the rendered pages on GitHub Pages; the HTML files in this repository are their sources.
+Security assessments of deliberately vulnerable applications. Each example is one run: what [AppSec Analyzer](https://github.com/appsec-foundry/appsec-analyzer) found in the source code, and which of these findings [AppSec Verifier](https://github.com/appsec-foundry/appsec-verifier) reproduced against the running application.
 
-| Project | Assessment depth | Runtime | Estimated cost (USD) | Findings | Report |
-|---|---|---|---|---|---|
-| [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) | standard | 41 min | 18.54 | 110 | [HTML](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html) |
-| [DVWA](https://github.com/digininja/DVWA) | standard | 15 min | 5.97 | 60 | [HTML](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.html) |
+<!-- Written by update-examples.py; changes between these two lines are lost. -->
+<!-- examples:start -->
 
-OWASP Juice Shop is a deliberately vulnerable web application for security training. DVWA (Damn Vulnerable Web Application) is a deliberately vulnerable PHP/MariaDB application for security training.
+## OWASP Juice Shop
 
-## Verified examples
+A deliberately vulnerable web shop for security training. TypeScript, Express, Angular.
 
-The annotated reports below come from an earlier run (December 6, 2026) than the current Juice Shop report above. The same two assessments were also run through [appsec-verifier](https://github.com/appsec-foundry/appsec-verifier), which tests selected findings dynamically against a running instance of the application. The annotated reports are the Analyzer reports above with a **Dynamic verification** summary and a verdict, evidence, and proof of concept added to each tested finding. The linked HAR files in `evidence/` hold the recorded requests; credentials and session values are redacted.
+**Standard assessment** of December 27, 2026, [source](https://github.com/juice-shop/juice-shop/tree/2ce4a9b3f6eabb27affe2cdb80cee71958142ac2) at `2ce4a9b3`
 
-| Project | Runtime | Estimated cost (USD) | Verified | Undecided | Not verified | Not tested | Unsupported or incomplete | Report |
-|---|---|---|---|---|---|---|---|---|
-| OWASP Juice Shop (v20.5.0) | 30 min | 13.93 | 3 | 7 | 1 | 52 | 63 | [HTML](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html) |
-| DVWA | 18 min | 8.58 | 2 | 9 | 0 | 16 | 34 | [HTML](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html) |
+| | Result | Runtime, cost | Open |
+|---|---|---|---|
+| **Dynamic verification**<br>AppSec Verifier `2c58e649` | **16 verified**<br>30 confirmed in code · 14 weakness only · 2 undecided · 14 not tested · 64 unsupported or incomplete | 2 h 00 min<br>$13.53 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html)** |
+| **Static assessment**<br>AppSec Analyzer `ac576586` | **140 findings**<br>🔴 6 Critical · 🟠 62 High · 🟡 70 Medium · 🔵 2 Low | 49 min<br>$24.82 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html)**<br>[Diagrams (42)](juice-shop/diagrams/standard/README.md) · [YAML](juice-shop/appsec-assessment-juice-shop-standard.yaml) · [SARIF](juice-shop/appsec-assessment-juice-shop-standard.sarif.json) |
+| **Dependencies**<br>OSV-Scanner | **1,679 package versions**<br>no reported malware · 27 packages with known vulnerabilities to update ([F-172](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html#f-172)) | | [SBOM](juice-shop/sbom-juice-shop-standard.cdx.json) |
 
-Verified findings: Juice Shop T-007 and T-008 (SQL injection in login and product search) and T-038 (NoSQL operator injection in review update); DVWA T-001 (SQL injection) and T-037 (open redirect). Both runs used AppSec Verifier 0.1.0a1 (`3c9d039b`) in container mode with `--allow-intrusive`. Costs are estimates at API list prices.
+<details><summary><b>Verified findings (16)</b></summary>
 
-## Report generation
+| Finding | Severity | Weakness |
+|---|---|---|
+| [F-003](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-003) | 🔴 Critical | SQL injection in product search query — routes/search.ts:23 |
+| [F-012](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-012) | 🔴 Critical | SQL injection in login query enables authentication bypass — routes/login.ts:34 |
+| [F-035](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-035) | 🟠 High | NoSQL JavaScript injection in product — routes/showProductReviews.ts:36 |
+| [F-036](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-036) | 🟠 High | NoSQL &#36;where injection in order tracking and product reviews |
+| [F-037](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-037) | 🟠 High | NoSQL JavaScript injection in order tracking lookup — routes/trackOrder.ts:18 |
+| [F-038](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-038) | 🟠 High | NoSQL operator injection and missing — routes/updateProductReviews.ts:18 |
+| [F-106](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-106) | 🟡 Medium | NoSQL selector injection in review update — routes/updateProductReviews.ts:17 |
+| [F-043](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-043) | 🟠 High | DOM XSS — search-result.component.ts:146 |
+| [F-058](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-058) | 🔴 High → Critical | Stored username evaluated with eval on profile page — routes/userProfile.ts:65 |
+| [F-046](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-046) | 🟠 High | Unauthenticated memories listing exposes user records — routes/memory.ts:24 |
+| [F-074](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-074) | 🟠 High | Product update route PUT /api/Products/:id registered without authorization |
+| [F-114](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-114) | 🟠 Medium → High | Application configuration exposed by admin route — routes/appConfiguration.ts:15 |
+| [F-116](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-116) | 🟡 Medium | Unauthenticated access to server logs and key files — server.ts:306 |
+| [F-029](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-029) | 🟠 High | Request body controls render layout path on data — routes/dataErasure.ts:104 |
+| [F-039](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-039) | 🟠 High | Input compiled as template source — routes/userProfile.ts:90 |
+| [F-078](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-078) | 🔴 High → Critical | Stored username injected into compiled pug template — routes/userProfile.ts:90 |
 
-The DVWA report was generated on December 6, 2026 with AppSec Analyzer v0.1.1.dev0 (commit `502ac150c`). The Juice Shop report was generated on December 20, 2026 with AppSec Analyzer v0.2.3.dev0 (analysis v6, build `125e6e13`) from Juice Shop commit `2ce4a9b3f`. Each report's **Run Statistics** appendix lists its command, models, and timing.
+</details>
 
-## Reading the examples
+<details><summary><b>Architecture and threats</b></summary>
 
-Finding counts refer to the entries in each report's findings register. Summaries may group findings by weakness and show different totals.
+<picture><source media="(prefers-color-scheme: dark)" srcset="juice-shop/appsec-assessment-juice-shop-standard.figure1-dark.svg"><img src="juice-shop/appsec-assessment-juice-shop-standard.figure1.svg" alt="OWASP Juice Shop: architecture and threats"></picture>
 
-Runtimes are rounded from the reports' wall-clock statistics. Costs are estimates at API list prices; subscription billing differs. The reports are based on automated static analysis of code and configuration.
+</details>
+
+**Thorough assessment** of December 24, 2026, [source](https://github.com/juice-shop/juice-shop/tree/2ce4a9b3f6eabb27affe2cdb80cee71958142ac2) at `2ce4a9b3`
+
+| | Result | Runtime, cost | Open |
+|---|---|---|---|
+| **Dynamic verification**<br>AppSec Verifier `83fc175a` | **16 verified**<br>1 verified without exploit · 33 confirmed in code · 2 not verified: blocked by a control · 11 undecided · 7 not tested · 92 unsupported or incomplete | 3 h 24 min<br>$21.00 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html)** |
+| **Static assessment**<br>AppSec Analyzer `66dc4f13` | **162 findings**<br>🔴 6 Critical · 🟠 60 High · 🟡 96 Medium | 1 h 29 min<br>$48.38 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.html)**<br>[Diagrams (34)](juice-shop/diagrams/thorough/README.md) · [YAML](juice-shop/appsec-assessment-juice-shop-thorough.yaml) · [SARIF](juice-shop/appsec-assessment-juice-shop-thorough.sarif.json) |
+
+<details><summary><b>Verified findings (16)</b></summary>
+
+| Finding | Severity | Weakness |
+|---|---|---|
+| [F-007](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-007) | 🔴 Critical | SQL injection in product search query — routes/search.ts:23 |
+| [F-006](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-006) | 🔴 Critical | SQL injection in login query enables authentication bypass — routes/login.ts:34 |
+| [F-038](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-038) | 🟠 High | NoSQL &#36;where JavaScript injection in product — routes/showProductReviews.ts:36 |
+| [F-040](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-040) | 🟠 High | NoSQL operator injection enables mass review — routes/updateProductReviews.ts:18 |
+| [F-109](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-109) | 🟠 Medium → High | Request-controlled predicate in multi-update — routes/updateProductReviews.ts:17 |
+| [F-061](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-061) | 🔴 Critical → Critical | Stored username evaluated with eval on profile page — routes/userProfile.ts:65 |
+| [F-062](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-062) | 🔴 High → Critical | Server-side eval of stored username on profile page — routes/userProfile.ts:65 |
+| [F-052](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-052) | 🟠 High | Unauthenticated access to server access logs — server.ts:306 |
+| [F-071](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-071) | 🟠 High | Access logs served to unauthenticated callers — server.ts:306 |
+| [F-141](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-141) | 🟡 Medium | Encryption key and log directories listed and served — server.ts:306 |
+| [F-163](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-163) | 🟠 Medium → High | Any authenticated user can read any user record by id — server.ts:395 |
+| [F-167](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-167) | 🟡 Medium | Encryption key directory browsable without authentication — server.ts:301 |
+| [F-048](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-048) | 🟠 High | Request-controlled template layout option allows local file read in data erasure |
+| [F-041](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-041) | 🟠 High | Input compiled as template source — routes/userProfile.ts:90 |
+| [F-174](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-174) | 🟠 Medium → High | Username interpolated into Pug template source before — routes/userProfile.ts:90 |
+| [F-094](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-094) | 🟡 Medium | Open redirect — routes/redirect.ts:18 |
+
+</details>
+
+<details><summary><b>Architecture and threats</b></summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="juice-shop/appsec-assessment-juice-shop-thorough.figure1-dark.svg"><img src="juice-shop/appsec-assessment-juice-shop-thorough.figure1.svg" alt="OWASP Juice Shop: architecture and threats"></picture>
+
+</details>
+
+## DVWA
+
+Damn Vulnerable Web Application, a deliberately vulnerable application for security training. PHP, MariaDB.
+
+**Standard assessment** of December 26, 2026, [source](https://github.com/digininja/DVWA/tree/5c41a21910ff71d9aabfa356193c2fb9af035661) at `5c41a219`
+
+| | Result | Runtime, cost | Open |
+|---|---|---|---|
+| **Dynamic verification**<br>AppSec Verifier `a79af520` | **5 verified**<br>20 confirmed in code · 7 weakness only · 2 not tested · 26 unsupported or incomplete | 1 h 11 min<br>$7.51 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html)** |
+| **Static assessment**<br>AppSec Analyzer `2a8cc029` | **60 findings**<br>🔴 5 Critical · 🟠 33 High · 🟡 22 Medium | 24 min<br>$9.27 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.html)**<br>[Diagrams (34)](dvwa/diagrams/standard/README.md) · [YAML](dvwa/appsec-assessment-dvwa-standard.yaml) · [SARIF](dvwa/appsec-assessment-dvwa-standard.sarif.json) |
+| **Dependencies**<br>OSV-Scanner | **6 package versions**<br>no reported malware · no important update open | | [SBOM](dvwa/sbom-dvwa-standard.cdx.json) |
+
+<details><summary><b>Verified findings (5)</b></summary>
+
+| Finding | Severity | Weakness |
+|---|---|---|
+| [F-036](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html#t-036) | 🔴 High → Critical | Config backup copied to web-readable path — MySQL.php:130 |
+| [F-023](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html#t-023) | 🔴 Critical | SQL injection in brute force login — low.php:13 |
+| [F-026](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html#t-026) | 🔴 Critical | SQL injection |
+| [F-049](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html#t-049) | 🟠 Medium → High | Reflected XSS from session-input id — session-input.php:14 |
+| [F-002](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html#t-002) | 🟡 Medium | Open Redirect |
+
+</details>
+
+<details><summary><b>Architecture and threats</b></summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="dvwa/appsec-assessment-dvwa-standard.figure1-dark.svg"><img src="dvwa/appsec-assessment-dvwa-standard.figure1.svg" alt="DVWA: architecture and threats"></picture>
+
+</details>
+
+## AspGoat
+
+A deliberately vulnerable ASP.NET Core application with labs for common web weaknesses. C#, ASP.NET Core MVC.
+
+**Standard assessment** of December 26, 2026, [source](https://github.com/Soham7-dev/AspGoat/tree/db3153f5dae036a9d67e12be22548299855c6b40) at `db3153f5`
+
+| | Result | Runtime, cost | Open |
+|---|---|---|---|
+| **Dynamic verification**<br>AppSec Verifier `2c58e649` | **2 verified**<br>5 confirmed in code · 9 weakness only · 1 not tested · 14 unsupported or incomplete | 17 min<br>$1.85 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/aspgoat/appsec-assessment-aspgoat-standard.annotated.html)** |
+| **Static assessment**<br>AppSec Analyzer `64dabacc` | **31 findings**<br>🔴 2 Critical · 🟠 11 High · 🟡 18 Medium | 15 min<br>$4.07 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/aspgoat/appsec-assessment-aspgoat-standard.html)**<br>[Diagrams (19)](aspgoat/diagrams/standard/README.md) · [YAML](aspgoat/appsec-assessment-aspgoat-standard.yaml) · [SARIF](aspgoat/appsec-assessment-aspgoat-standard.sarif.json) |
+| **Dependencies**<br>OSV-Scanner | not checked: no dependency versions were found in the selected source | |  |
+
+<details><summary><b>Verified findings (2)</b></summary>
+
+| Finding | Severity | Weakness |
+|---|---|---|
+| [F-001](https://appsec-foundry.github.io/appsec-analyzer-examples/aspgoat/appsec-assessment-aspgoat-standard.annotated.html#t-001) | 🔴 Critical | OS command injection — Controllers/HomeController.cs:298 |
+| [F-004](https://appsec-foundry.github.io/appsec-analyzer-examples/aspgoat/appsec-assessment-aspgoat-standard.annotated.html#t-004) | 🟠 High | Path traversal in file download — Controllers/HomeController.cs:240 |
+
+</details>
+
+<details><summary><b>Architecture and threats</b></summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="aspgoat/appsec-assessment-aspgoat-standard.figure1-dark.svg"><img src="aspgoat/appsec-assessment-aspgoat-standard.figure1.svg" alt="AspGoat: architecture and threats"></picture>
+
+</details>
+
+<!-- examples:end -->
+
+## Reading the results
+
+The **report with test results** is the report of the static assessment with a verdict, evidence and proof of concept added to each tested finding. Both reports are self-contained HTML pages with architecture, findings, evidence and mitigations.
+
+| Result | Meaning |
+|---|---|
+| verified | Reproduced against the running application, with the proof in the report. |
+| verified without exploit | The running application showed the weakness, but not that it can be exploited. |
+| confirmed in code | The static analysis confirmed that it can be exploited; the runtime test gave no result. |
+| weakness only | The static analysis showed the weakness, but not that it can be exploited on its own; the runtime test gave no result. |
+| undecided | The runtime test could not settle it. |
+| not verified | The test did not reproduce it, for example because a control blocked the attack. |
+| not tested | It cannot be tested against a running application, a prerequisite was missing, or a limit ended the run first. |
+| unsupported or incomplete | The Verifier has no proof method for this kind of weakness, or information for a test is missing. |
+
+Severities with an arrow, such as High → Critical, were changed by the test result. Costs are estimates at API list prices. The findings come from automated analysis, so not every one of them has to be right.
+
+## Where the examples come from
+
+The [test suite](https://github.com/matthiasrohr/appsec-analyzer-test) runs the assessments. After a scan, its workflow `6 Sync examples` replaces an example when there is a newer run with a full verification, separately for the depths standard and thorough. `examples.toml` lists the applications. By hand: `./update-examples.py --results <test suite>/results`.
