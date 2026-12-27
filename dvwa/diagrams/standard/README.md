@@ -1,6 +1,6 @@
-# DVWA: diagrams
+# DVWA: diagrams, standard assessment
 
-Data flows of findings and abuse cases from the [report](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html). [All examples](../../README.md)
+Data flows of findings and abuse cases from the [report](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html). [All examples](../../../README.md)
 
 ### Abuse case AC-B-001
 

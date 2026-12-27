@@ -5,14 +5,16 @@ Security assessments of deliberately vulnerable applications. Each example is on
 <!-- Written by update-examples.py; changes between these two lines are lost. -->
 <!-- examples:start -->
 
-### OWASP Juice Shop
+## OWASP Juice Shop
 
-A deliberately vulnerable web shop for security training. TypeScript, Express, Angular. [Source](https://github.com/juice-shop/juice-shop/tree/2ce4a9b3f6eabb27affe2cdb80cee71958142ac2) at `2ce4a9b3`, assessed on December 27, 2026.
+A deliberately vulnerable web shop for security training. TypeScript, Express, Angular.
+
+**Standard assessment** of December 27, 2026, [source](https://github.com/juice-shop/juice-shop/tree/2ce4a9b3f6eabb27affe2cdb80cee71958142ac2) at `2ce4a9b3`
 
 | | Result | Runtime, cost | Open |
 |---|---|---|---|
 | **Dynamic verification**<br>AppSec Verifier `2c58e649` | **16 verified**<br>30 confirmed in code · 14 weakness only · 2 undecided · 14 not tested · 64 unsupported or incomplete | 2 h 00 min<br>$13.53 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html)** |
-| **Static assessment**<br>AppSec Analyzer `ac576586` | **140 findings**<br>🔴 6 Critical · 🟠 62 High · 🟡 70 Medium · 🔵 2 Low | 49 min<br>$24.82 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html)**<br>[Diagrams (42)](juice-shop/diagrams/README.md) · [YAML](juice-shop/appsec-assessment-juice-shop-standard.yaml) · [SARIF](juice-shop/appsec-assessment-juice-shop-standard.sarif.json) |
+| **Static assessment**<br>AppSec Analyzer `ac576586` | **140 findings**<br>🔴 6 Critical · 🟠 62 High · 🟡 70 Medium · 🔵 2 Low | 49 min<br>$24.82 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html)**<br>[Diagrams (42)](juice-shop/diagrams/standard/README.md) · [YAML](juice-shop/appsec-assessment-juice-shop-standard.yaml) · [SARIF](juice-shop/appsec-assessment-juice-shop-standard.sarif.json) |
 | **Dependencies**<br>OSV-Scanner | **1,679 package versions**<br>no reported malware · 27 packages with known vulnerabilities to update ([F-172](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html#f-172)) | | [SBOM](juice-shop/sbom-juice-shop-standard.cdx.json) |
 
 <details><summary><b>Verified findings (16)</b></summary>
@@ -44,14 +46,52 @@ A deliberately vulnerable web shop for security training. TypeScript, Express, A
 
 </details>
 
-### DVWA
+**Thorough assessment** of December 24, 2026, [source](https://github.com/juice-shop/juice-shop/tree/2ce4a9b3f6eabb27affe2cdb80cee71958142ac2) at `2ce4a9b3`
 
-Damn Vulnerable Web Application, a deliberately vulnerable application for security training. PHP, MariaDB. [Source](https://github.com/digininja/DVWA/tree/5c41a21910ff71d9aabfa356193c2fb9af035661) at `5c41a219`, assessed on December 26, 2026.
+| | Result | Runtime, cost | Open |
+|---|---|---|---|
+| **Dynamic verification**<br>AppSec Verifier `83fc175a` | **16 verified**<br>1 verified without exploit · 33 confirmed in code · 2 not verified: blocked by a control · 11 undecided · 7 not tested · 92 unsupported or incomplete | 3 h 24 min<br>$21.00 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html)** |
+| **Static assessment**<br>AppSec Analyzer `66dc4f13` | **162 findings**<br>🔴 6 Critical · 🟠 60 High · 🟡 96 Medium | 1 h 29 min<br>$48.38 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.html)**<br>[Diagrams (34)](juice-shop/diagrams/thorough/README.md) · [YAML](juice-shop/appsec-assessment-juice-shop-thorough.yaml) · [SARIF](juice-shop/appsec-assessment-juice-shop-thorough.sarif.json) |
+
+<details><summary><b>Verified findings (16)</b></summary>
+
+| Finding | Severity | Weakness |
+|---|---|---|
+| [F-007](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-007) | 🔴 Critical | SQL injection in product search query — routes/search.ts:23 |
+| [F-006](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-006) | 🔴 Critical | SQL injection in login query enables authentication bypass — routes/login.ts:34 |
+| [F-038](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-038) | 🟠 High | NoSQL &#36;where JavaScript injection in product — routes/showProductReviews.ts:36 |
+| [F-040](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-040) | 🟠 High | NoSQL operator injection enables mass review — routes/updateProductReviews.ts:18 |
+| [F-109](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-109) | 🟠 Medium → High | Request-controlled predicate in multi-update — routes/updateProductReviews.ts:17 |
+| [F-061](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-061) | 🔴 Critical → Critical | Stored username evaluated with eval on profile page — routes/userProfile.ts:65 |
+| [F-062](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-062) | 🔴 High → Critical | Server-side eval of stored username on profile page — routes/userProfile.ts:65 |
+| [F-052](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-052) | 🟠 High | Unauthenticated access to server access logs — server.ts:306 |
+| [F-071](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-071) | 🟠 High | Access logs served to unauthenticated callers — server.ts:306 |
+| [F-141](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-141) | 🟡 Medium | Encryption key and log directories listed and served — server.ts:306 |
+| [F-163](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-163) | 🟠 Medium → High | Any authenticated user can read any user record by id — server.ts:395 |
+| [F-167](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-167) | 🟡 Medium | Encryption key directory browsable without authentication — server.ts:301 |
+| [F-048](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-048) | 🟠 High | Request-controlled template layout option allows local file read in data erasure |
+| [F-041](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-041) | 🟠 High | Input compiled as template source — routes/userProfile.ts:90 |
+| [F-174](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-174) | 🟠 Medium → High | Username interpolated into Pug template source before — routes/userProfile.ts:90 |
+| [F-094](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-094) | 🟡 Medium | Open redirect — routes/redirect.ts:18 |
+
+</details>
+
+<details><summary><b>Architecture and threats</b></summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="juice-shop/appsec-assessment-juice-shop-thorough.figure1-dark.svg"><img src="juice-shop/appsec-assessment-juice-shop-thorough.figure1.svg" alt="OWASP Juice Shop: architecture and threats"></picture>
+
+</details>
+
+## DVWA
+
+Damn Vulnerable Web Application, a deliberately vulnerable application for security training. PHP, MariaDB.
+
+**Standard assessment** of December 26, 2026, [source](https://github.com/digininja/DVWA/tree/5c41a21910ff71d9aabfa356193c2fb9af035661) at `5c41a219`
 
 | | Result | Runtime, cost | Open |
 |---|---|---|---|
 | **Dynamic verification**<br>AppSec Verifier `a79af520` | **5 verified**<br>20 confirmed in code · 7 weakness only · 2 not tested · 26 unsupported or incomplete | 1 h 11 min<br>$7.51 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.annotated.html)** |
-| **Static assessment**<br>AppSec Analyzer `2a8cc029` | **60 findings**<br>🔴 5 Critical · 🟠 33 High · 🟡 22 Medium | 24 min<br>$9.27 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.html)**<br>[Diagrams (34)](dvwa/diagrams/README.md) · [YAML](dvwa/appsec-assessment-dvwa-standard.yaml) · [SARIF](dvwa/appsec-assessment-dvwa-standard.sarif.json) |
+| **Static assessment**<br>AppSec Analyzer `2a8cc029` | **60 findings**<br>🔴 5 Critical · 🟠 33 High · 🟡 22 Medium | 24 min<br>$9.27 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/dvwa/appsec-assessment-dvwa-standard.html)**<br>[Diagrams (34)](dvwa/diagrams/standard/README.md) · [YAML](dvwa/appsec-assessment-dvwa-standard.yaml) · [SARIF](dvwa/appsec-assessment-dvwa-standard.sarif.json) |
 | **Dependencies**<br>OSV-Scanner | **6 package versions**<br>no reported malware · no important update open | | [SBOM](dvwa/sbom-dvwa-standard.cdx.json) |
 
 <details><summary><b>Verified findings (5)</b></summary>
@@ -72,14 +112,16 @@ Damn Vulnerable Web Application, a deliberately vulnerable application for secur
 
 </details>
 
-### AspGoat
+## AspGoat
 
-A deliberately vulnerable ASP.NET Core application with labs for common web weaknesses. C#, ASP.NET Core MVC. [Source](https://github.com/Soham7-dev/AspGoat/tree/db3153f5dae036a9d67e12be22548299855c6b40) at `db3153f5`, assessed on December 26, 2026.
+A deliberately vulnerable ASP.NET Core application with labs for common web weaknesses. C#, ASP.NET Core MVC.
+
+**Standard assessment** of December 26, 2026, [source](https://github.com/Soham7-dev/AspGoat/tree/db3153f5dae036a9d67e12be22548299855c6b40) at `db3153f5`
 
 | | Result | Runtime, cost | Open |
 |---|---|---|---|
 | **Dynamic verification**<br>AppSec Verifier `2c58e649` | **2 verified**<br>5 confirmed in code · 9 weakness only · 1 not tested · 14 unsupported or incomplete | 17 min<br>$1.85 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/aspgoat/appsec-assessment-aspgoat-standard.annotated.html)** |
-| **Static assessment**<br>AppSec Analyzer `64dabacc` | **31 findings**<br>🔴 2 Critical · 🟠 11 High · 🟡 18 Medium | 15 min<br>$4.07 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/aspgoat/appsec-assessment-aspgoat-standard.html)**<br>[Diagrams (19)](aspgoat/diagrams/README.md) · [YAML](aspgoat/appsec-assessment-aspgoat-standard.yaml) · [SARIF](aspgoat/appsec-assessment-aspgoat-standard.sarif.json) |
+| **Static assessment**<br>AppSec Analyzer `64dabacc` | **31 findings**<br>🔴 2 Critical · 🟠 11 High · 🟡 18 Medium | 15 min<br>$4.07 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/aspgoat/appsec-assessment-aspgoat-standard.html)**<br>[Diagrams (19)](aspgoat/diagrams/standard/README.md) · [YAML](aspgoat/appsec-assessment-aspgoat-standard.yaml) · [SARIF](aspgoat/appsec-assessment-aspgoat-standard.sarif.json) |
 | **Dependencies**<br>OSV-Scanner | not checked: no dependency versions were found in the selected source | |  |
 
 <details><summary><b>Verified findings (2)</b></summary>
@@ -106,14 +148,16 @@ The **report with test results** is the report of the static assessment with a v
 | Result | Meaning |
 |---|---|
 | verified | Reproduced against the running application, with the proof in the report. |
+| verified without exploit | The running application showed the weakness, but not that it can be exploited. |
 | confirmed in code | The static analysis confirmed that it can be exploited; the runtime test gave no result. |
 | weakness only | The static analysis showed the weakness, but not that it can be exploited on its own; the runtime test gave no result. |
 | undecided | The runtime test could not settle it. |
+| not verified | The test did not reproduce it, for example because a control blocked the attack. |
 | not tested | It cannot be tested against a running application, a prerequisite was missing, or a limit ended the run first. |
 | unsupported or incomplete | The Verifier has no proof method for this kind of weakness, or information for a test is missing. |
 
 Severities with an arrow, such as High → Critical, were changed by the test result. Costs are estimates at API list prices. The findings come from automated analysis, so not every one of them has to be right.
 
-## Updating an example
+## Where the examples come from
 
-The runs come from the [test suite](https://github.com/matthiasrohr/appsec-analyzer-test). Under Actions → [Update example](https://github.com/appsec-foundry/appsec-analyzer-examples/actions/workflows/update-example.yml), choose the application and, if it should not be the newest verified run, the run. The workflow starts no scan. It pushes a branch and links to the pull request to open for it. `examples.toml` lists the applications and says how to add one.
+The [test suite](https://github.com/matthiasrohr/appsec-analyzer-test) runs the assessments. After a scan, its workflow `6 Sync examples` replaces an example when there is a newer run with a full verification, separately for the depths standard and thorough. `examples.toml` lists the applications. By hand: `./update-examples.py --results <test suite>/results`.

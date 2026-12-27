@@ -1,6 +1,5 @@
 # The applications in this repository, in the order of the README.
-# To add one: add a section here and the name to "options" in
-# .github/workflows/update-example.yml, then run the workflow for it.
+# To add one, add a section; the next sync takes its newest runs over.
 #
 #   [name]   the application's name in results/ of matthiasrohr/appsec-analyzer-test
 #   title    heading in the README

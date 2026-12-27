@@ -1,6 +1,6 @@
-# OWASP Juice Shop: diagrams
+# OWASP Juice Shop: diagrams, standard assessment
 
-Data flows of findings and abuse cases from the [report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html). [All examples](../../README.md)
+Data flows of findings and abuse cases from the [report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html). [All examples](../../../README.md)
 
 ### Abuse case AC-B-001 · F-059
 

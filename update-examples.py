@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Takes a run of the test suite over as an example and writes the examples into README.md.
+"""Takes the newest runs of the test suite over as examples and writes the examples into README.md.
 
-  ./update-examples.py --results ../appsec-analyzer-test/results juice-shop
-  ./update-examples.py --results ../appsec-analyzer-test/results juice-shop --run 20261227-163618
-  ./update-examples.py                 only write the README again, from what is here
+  ./update-examples.py --results ../appsec-analyzer-test/results              every application in examples.toml
+  ./update-examples.py --results ../appsec-analyzer-test/results juice-shop   only this one
+  ./update-examples.py                                                        only write the README again
 
-Without --run it takes the newest run of the analyzer branch dev or main that has both reports and a
-verification of all findings. Each application has one run here; a new one replaces it, under the same file
-names, so that links to the reports stay valid. Needs Python 3.11 or newer and nothing else.
+Per application and depth (standard, thorough) it keeps one run: the newest of the analyzer branch dev or main
+that has both reports and a verification of all findings. A newer one replaces it under the same file names, so
+that links to the reports stay valid. An example stays when the test suite has deleted its run. The workflow
+"6 Sync examples" of appsec-analyzer-test runs this after every scan. Needs Python 3.11 or newer.
 """
 
 from __future__ import annotations
@@ -16,7 +17,6 @@ import argparse
 import datetime
 import html
 import json
-import os
 import re
 import shutil
 import sys
@@ -26,7 +26,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 PAGES = "https://appsec-foundry.github.io/appsec-analyzer-examples"
-DEPTH = "standard"
+DEPTHS = ("standard", "thorough")
 START, END = "<!-- examples:start -->", "<!-- examples:end -->"
 FIGURES = ("figure1", "figure1b", "figure2")
 # The report folds its finding cards; open, a link to a finding shows its text.
@@ -38,10 +38,6 @@ DOTS = {"Critical": "🔴", "High": "🟠", "Medium": "🟡", "Low": "🔵"}
 
 class Problem(Exception):
     """Something the user has to change; shown without a traceback."""
-
-
-def slug(app: str) -> str:
-    return f"{app}-{DEPTH}"
 
 
 def load(path: Path) -> dict:
@@ -67,38 +63,25 @@ def cost(manifest: dict, label: str, pattern: str) -> float | None:
 
 # --- taking a run over ---------------------------------------------------------------------------------
 
-def missing(run: Path, app: str) -> str:
-    """Why a run cannot be an example, or nothing."""
-    name = slug(app)
-    for file in (f"run-{name}.json", f"run-verification-{name}.json", f"appsec-assessment-{name}.html",
-                 f"appsec-assessment-{name}.annotated.html"):
-        if not (run / file).is_file():
-            return f"no {file}"
-    if load(run / f"run-verification-{name}.json").get("selection"):
-        return "only selected findings were verified"
-    return ""
+def complete(run: Path, slug: str) -> bool:
+    """Whether a run can be an example: a branch meant for users, both reports, all findings verified."""
+    files = (f"run-{slug}.json", f"run-verification-{slug}.json", f"appsec-assessment-{slug}.html",
+             f"appsec-assessment-{slug}.annotated.html")
+    if not all((run / file).is_file() for file in files):
+        return False
+    branch = (load(run / files[0]).get("analyzer") or {}).get("branch")
+    return branch in ("dev", "main") and not load(run / files[1]).get("selection")
 
 
-def choose(results: Path, app: str, wanted: str | None) -> Path:
-    directory = results / app / DEPTH
-    runs = sorted((path for path in directory.iterdir() if path.is_dir()), reverse=True) if directory.is_dir() else []
-    if wanted:
-        runs = [run for run in runs if run.name == wanted or run.name.startswith(f"{wanted}_")]
-        if not runs:
-            raise Problem(f"no run {wanted} in {directory}")
-        if reason := missing(runs[0], app):
-            raise Problem(f"{runs[0].name} cannot be an example: {reason}")
-        return runs[0]
-    for run in runs:
-        branch = (load(run / f"run-{slug(app)}.json").get("analyzer") or {}).get("branch")
-        if branch in ("dev", "main") and not missing(run, app):
-            return run
-    raise Problem(f"no run of dev or main with a full verification in {directory}")
+def newest(results: Path, app: str, depth: str) -> Path | None:
+    directory = results / app / depth
+    runs = [path for path in directory.iterdir() if path.is_dir()] if directory.is_dir() else []
+    # The names begin with the start time.
+    return max((run for run in runs if complete(run, f"{app}-{depth}")), key=lambda run: run.name, default=None)
 
 
-def facts(run: Path, app: str) -> dict:
+def facts(run: Path, name: str) -> dict:
     """What the README shows of a run."""
-    name = slug(app)
     assessment, verification = load(run / f"run-{name}.json"), load(run / f"run-verification-{name}.json")
     sbom = load(run / f"sbom-{name}.cdx.json").get("components")
     return {
@@ -124,13 +107,16 @@ def facts(run: Path, app: str) -> dict:
     }
 
 
-def take(run: Path, app: str) -> None:
-    """Replace the example of an application by this run."""
-    name, target = slug(app), ROOT / app
-    data = facts(run, app)  # before anything is deleted
-    if target.exists():
-        shutil.rmtree(target)
-    (target / "diagrams").mkdir(parents=True)
+def take(run: Path, app: str, depth: str) -> None:
+    """Replace the example of an application at this depth by this run."""
+    name, target = f"{app}-{depth}", ROOT / app
+    data = facts(run, name)  # before anything is deleted
+    for old in (*target.glob(f"*-{name}.*"), target / "diagrams" / depth):
+        if old.is_dir():
+            shutil.rmtree(old)
+        else:
+            old.unlink(missing_ok=True)
+    (target / "diagrams" / depth).mkdir(parents=True)
 
     prefix = f"appsec-assessment-{name}."
     wanted = [prefix + suffix for suffix in ("html", "annotated.html", "yaml", "sarif.json")]
@@ -141,12 +127,12 @@ def take(run: Path, app: str) -> None:
     for source in files + diagrams:
         if source.is_symlink() or not source.is_file():
             continue
-        copy = target / source.relative_to(run)
+        copy = target / "diagrams" / depth / source.name if source in diagrams else target / source.name
         if source.suffix == ".html":
             copy.write_bytes(FOLDED_CARD.sub(rb"\1 open>", source.read_bytes()))
         else:
             shutil.copyfile(source, copy)
-    (target / "run.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (target / f"run-{name}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 # --- writing the pages ---------------------------------------------------------------------------------
@@ -182,15 +168,15 @@ def diagram_title(name: str) -> str:
     return name.replace("_", " · ")
 
 
-def write_diagrams(app: str, title: str) -> int:
-    """diagrams/README.md, which GitHub shows with the folder; the number of diagrams."""
-    folder, prefix = ROOT / app / "diagrams", f"appsec-assessment-{slug(app)}."
+def write_diagrams(app: str, depth: str, title: str) -> int:
+    """diagrams/<depth>/README.md, which GitHub shows with the folder; the number of diagrams."""
+    folder, prefix = ROOT / app / "diagrams" / depth, f"appsec-assessment-{app}-{depth}."
     names = sorted(path.stem for path in folder.glob("*.svg") if not path.stem.endswith("-dark"))
     if not names:
         return 0
     report = f"{PAGES}/{app}/{prefix}annotated.html"
-    parts = [f"# {title}: diagrams", "",
-             f"Data flows of findings and abuse cases from the [report]({report}). [All examples](../../README.md)"]
+    parts = [f"# {title}: diagrams, {depth} assessment", "",
+             f"Data flows of findings and abuse cases from the [report]({report}). [All examples](../../../README.md)"]
     for name in names:
         heading = diagram_title(name.removeprefix(prefix))
         parts += ["", f"### {heading}", "", f'<img src="{quote(name)}.svg" alt="{html.escape(heading)}">']
@@ -198,12 +184,13 @@ def write_diagrams(app: str, title: str) -> int:
     return len(names)
 
 
-def example(app: str, entry: dict) -> str:
-    data = load(ROOT / app / "run.json")
+def example(app: str, depth: str, title: str) -> str:
+    """The section of one run."""
+    data = load(ROOT / app / f"run-{app}-{depth}.json")
     static, dynamic = data["assessment"], data["verification"]
-    prefix = f"appsec-assessment-{slug(app)}."
+    prefix = f"appsec-assessment-{app}-{depth}."
     report, annotated = (f"{PAGES}/{app}/{prefix}{suffix}" for suffix in ("html", "annotated.html"))
-    diagrams = write_diagrams(app, entry["title"])
+    diagrams = write_diagrams(app, depth, title)
 
     def files(*items: tuple[str, str]) -> list[str]:
         return [f"[{label}]({app}/{file})" for label, file in items if (ROOT / app / file).is_file()]
@@ -215,12 +202,11 @@ def example(app: str, entry: dict) -> str:
     day = datetime.datetime.fromisoformat(data["started"])
     more = files(("YAML", f"{prefix}yaml"), ("SARIF", f"{prefix}sarif.json"))
     if diagrams:
-        more.insert(0, f"[Diagrams ({diagrams})]({app}/diagrams/README.md)")
+        more.insert(0, f"[Diagrams ({diagrams})]({app}/diagrams/{depth}/README.md)")
 
     lines = [
-        f"### {entry['title']}", "",
-        f"{entry['about']} {entry['stack']}. [Source]({data['repository']}/tree/{data['commit']}) at "
-        f"`{data['commit'][:8]}`, assessed on {day:%B} {day.day}, {day.year}.", "",
+        f"**{depth.capitalize()} assessment** of {day:%B} {day.day}, {day.year}, "
+        f"[source]({data['repository']}/tree/{data['commit']}) at `{data['commit'][:8]}`", "",
         "| | Result | Runtime, cost | Open |", "|---|---|---|---|",
         f"| **Dynamic verification**<br>AppSec Verifier `{dynamic['commit'][:8]}` | **{count} verified**<br>{rest} "
         f"| {effort(dynamic)} | **[Report with test results]({annotated})** |",
@@ -229,8 +215,9 @@ def example(app: str, entry: dict) -> str:
     ]
     if static["dependencies"]:
         packages = f"**{static['packages']:,} package versions**<br>" if static["packages"] is not None else ""
-        note = re.sub(r"\bF-\d+\b", lambda found: f"[{found[0]}]({report}#{found[0].lower()})", text(static["dependencies"]))
-        sbom = "".join(files(("SBOM", f"sbom-{slug(app)}.cdx.json")))
+        note = re.sub(r"\bF-\d+\b", lambda found: f"[{found[0]}]({report}#{found[0].lower()})",
+                      text(static["dependencies"]))
+        sbom = "".join(files(("SBOM", f"sbom-{app}-{depth}.cdx.json")))
         lines.append(f"| **Dependencies**<br>OSV-Scanner | {packages}{note} | | {sbom} |")
 
     if dynamic["verified"]:
@@ -244,7 +231,7 @@ def example(app: str, entry: dict) -> str:
                          f"| {dot} {text(severity)} | {text(finding['title'])} |")
         lines += ["", "</details>"]
     if (ROOT / app / f"{prefix}figure1.svg").is_file():
-        alt = f"{entry['title']}: architecture and threats"
+        alt = f"{title}: architecture and threats"
         lines += ["", "<details><summary><b>Architecture and threats</b></summary>", "",
                   picture(app, f"{prefix}figure1", alt), "", "</details>"]
     return "\n".join(lines)
@@ -256,10 +243,15 @@ def write_readme(entries: dict) -> None:
     _, end, after = tail.partition(END)
     if not start or not end:
         raise Problem(f"README.md needs the lines {START} and {END}")
-    ready = [app for app in entries if (ROOT / app / "run.json").is_file()]
-    for app in entries.keys() - ready:
-        print(f"{app} is left out of the README: no run taken over yet")
-    body = "\n\n".join(example(app, entries[app]) for app in ready)
+    sections = []
+    for app, entry in entries.items():
+        runs = [example(app, depth, entry["title"]) for depth in DEPTHS
+                if (ROOT / app / f"run-{app}-{depth}.json").is_file()]
+        if runs:
+            sections.append("\n\n".join([f"## {entry['title']}", f"{entry['about']} {entry['stack']}.", *runs]))
+        else:
+            print(f"{app}: no run taken over yet, left out of the README")
+    body = "\n\n".join(sections)
     path.write_text(f"{before}{START}\n\n{body}\n\n{END}{after}", encoding="utf-8")
 
 
@@ -270,28 +262,37 @@ def headline(data: dict) -> str:
     return f"{data['run']}: {data['assessment']['findings']} | {verdicts}"
 
 
+def update(results: Path, app: str) -> None:
+    for depth in DEPTHS:
+        present = load(ROOT / app / f"run-{app}-{depth}.json")
+        run = newest(results, app, depth)
+        if run is None or run.name < present.get("run", ""):
+            print(f"{app} {depth}: " + (f"keeps {headline(present)}" if present else "no complete run"))
+            continue
+        take(run, app, depth)
+        data = load(ROOT / app / f"run-{app}-{depth}.json")
+        if run.name == present.get("run"):
+            print(f"{app} {depth}: unchanged, {headline(data)}")
+        else:
+            print(f"{app} {depth}: new, {headline(data)}\n  before: {headline(present)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("app", nargs="?", help="application from examples.toml")
+    parser.add_argument("apps", nargs="*", metavar="app", help="application from examples.toml; default: all")
     parser.add_argument("--results", type=Path, help="results/ of a checkout of appsec-analyzer-test")
-    parser.add_argument("--run", help="start time or directory name of the run, e.g. 20261227-163618")
     options = parser.parse_args()
     try:
         entries = tomllib.loads((ROOT / "examples.toml").read_text(encoding="utf-8"))
-        if options.app:
-            if options.app not in entries:
-                raise Problem(f"{options.app} is not in examples.toml ({', '.join(entries)})")
-            if not options.results:
-                raise Problem("--results is missing")
-            run = choose(options.results, options.app, options.run)
-            before = load(ROOT / options.app / "run.json")
-            take(run, options.app)
-            print(f"{options.app}\n  before  {headline(before)}\n  now     {headline(load(ROOT / options.app / 'run.json'))}")
-            if output := os.environ.get("GITHUB_OUTPUT"):
-                with open(output, "a", encoding="utf-8") as file:
-                    file.write(f"run={run.name}\n")
-        elif options.run or options.results:
-            raise Problem("name the application")
+        if unknown := [app for app in options.apps if app not in entries]:
+            raise Problem(f"not in examples.toml: {', '.join(unknown)}")
+        if options.results:
+            if not options.results.is_dir():
+                raise Problem(f"{options.results} is not a directory")
+            for app in options.apps or entries:
+                update(options.results, app)
+        elif options.apps:
+            raise Problem("--results is missing")
         write_readme(entries)
     except Problem as problem:
         print(f"error: {problem}", file=sys.stderr)
