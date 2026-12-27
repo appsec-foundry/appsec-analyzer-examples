@@ -1,0 +1,53 @@
+{
+  "run": "20261226-214141_dev_64dabacc",
+  "started": "2026-12-26T21:41:48+00:00",
+  "repository": "https://github.com/Soham7-dev/AspGoat",
+  "commit": "db3153f5dae036a9d67e12be22548299855c6b40",
+  "assessment": {
+    "commit": "64dabacca467f452ab5fc2ab062026d8307a4097",
+    "seconds": 906,
+    "usd": 4.07,
+    "findings": "31 · Critical 2 · High 11 · Medium 18",
+    "dependencies": "not checked: no dependency versions were found in the selected source",
+    "packages": null
+  },
+  "verification": {
+    "commit": "2c58e649bb76a59b2b7c020134b5bc3ccc9b9624",
+    "seconds": 1043,
+    "usd": 1.85,
+    "verdicts": [
+      [
+        2,
+        "verified"
+      ],
+      [
+        5,
+        "confirmed in code"
+      ],
+      [
+        9,
+        "weakness only"
+      ],
+      [
+        1,
+        "not tested"
+      ],
+      [
+        14,
+        "unsupported or incomplete"
+      ]
+    ],
+    "verified": [
+      {
+        "id": "T-001",
+        "severity": "Critical",
+        "title": "OS command injection — Controllers/HomeController.cs:298"
+      },
+      {
+        "id": "T-004",
+        "severity": "High",
+        "title": "Path traversal in file download — Controllers/HomeController.cs:240"
+      }
+    ]
+  }
+}

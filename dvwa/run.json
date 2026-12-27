@@ -1,0 +1,68 @@
+{
+  "run": "20261226-061743_dev_2a8cc029",
+  "started": "2026-12-26T06:18:03+00:00",
+  "repository": "https://github.com/digininja/DVWA",
+  "commit": "5c41a21910ff71d9aabfa356193c2fb9af035661",
+  "assessment": {
+    "commit": "2a8cc029d051335fa244bdfb852c81f8921e3531",
+    "seconds": 1422,
+    "usd": 9.27,
+    "findings": "60 · Critical 5 · High 33 · Medium 22",
+    "dependencies": "no reported malware · no important update open",
+    "packages": 6
+  },
+  "verification": {
+    "commit": "a79af520269e26f410afb1e5a9e50a1796917259",
+    "seconds": 4276,
+    "usd": 7.51,
+    "verdicts": [
+      [
+        5,
+        "verified"
+      ],
+      [
+        20,
+        "confirmed in code"
+      ],
+      [
+        7,
+        "weakness only"
+      ],
+      [
+        2,
+        "not tested"
+      ],
+      [
+        26,
+        "unsupported or incomplete"
+      ]
+    ],
+    "verified": [
+      {
+        "id": "T-036",
+        "severity": "High → Critical",
+        "title": "Config backup copied to web-readable path — MySQL.php:130"
+      },
+      {
+        "id": "T-023",
+        "severity": "Critical",
+        "title": "SQL injection in brute force login — low.php:13"
+      },
+      {
+        "id": "T-026",
+        "severity": "Critical",
+        "title": "SQL injection"
+      },
+      {
+        "id": "T-049",
+        "severity": "Medium → High",
+        "title": "Reflected XSS from session-input id — session-input.php:14"
+      },
+      {
+        "id": "T-002",
+        "severity": "Medium",
+        "title": "Open Redirect"
+      }
+    ]
+  }
+}

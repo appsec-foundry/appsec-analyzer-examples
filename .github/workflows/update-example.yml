@@ -1,0 +1,91 @@
+# Takes a run of matthiasrohr/appsec-analyzer-test over as the example of an application and writes the
+# README again. The result is a commit on a branch of its own; the summary of the run links to the pull
+# request to open for it. main changes only when that is merged. Starts no scan and costs nothing.
+#   gh workflow run update-example.yml -f app=juice-shop
+#   gh workflow run update-example.yml -f app=juice-shop -f run=20261227-163618
+name: Update example
+run-name: "${{ inputs.app }} · ${{ inputs.run || 'newest verified run' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Application
+        type: choice
+        # The sections of examples.toml.
+        options: [juice-shop, dvwa, aspgoat]
+      run:
+        description: "Run, by the time in its directory name, e.g. 20261227-163618. Empty: the newest one with a full verification"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-example
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write  # push the branch
+    steps:
+      # It reaches a command line: only the name of a run.
+      - name: Check the input
+        env:
+          RUN: ${{ inputs.run }}
+        run: |
+          if [[ -n "$RUN" && ! "$RUN" =~ ^[0-9]{8}-[0-9]{6}[A-Za-z0-9._+-]*$ ]]; then
+            echo "::error::run takes a directory name such as 20261227-163618"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: examples
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: matthiasrohr/appsec-analyzer-test
+          ref: main
+          path: suite
+          persist-credentials: false
+          sparse-checkout: results/${{ inputs.app }}/standard
+
+      - name: Take the run over
+        id: take
+        working-directory: examples
+        env:
+          APP: ${{ inputs.app }}
+          RUN: ${{ inputs.run }}
+        run: |
+          args=(--results ../suite/results "$APP")
+          if [ -n "$RUN" ]; then args+=(--run "$RUN"); fi
+          status=0
+          python3 update-examples.py "${args[@]}" > ../output.txt 2>&1 || status=$?
+          { echo '```'; cat ../output.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Push the branch
+        working-directory: examples
+        env:
+          APP: ${{ inputs.app }}
+          TAKEN: ${{ steps.take.outputs.run }}
+        run: |
+          git add --all
+          if git diff --cached --quiet; then
+            echo "This run is already the example." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="update/$APP-${TAKEN:0:15}-$GITHUB_RUN_ID"
+          git switch --quiet --create "$branch"
+          git commit --quiet --message "$APP: take over run $TAKEN"
+          git push --quiet origin "$branch"
+          echo "[Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
