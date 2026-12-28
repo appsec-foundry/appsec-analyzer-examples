@@ -7,8 +7,8 @@
 
 Per application and depth (standard, thorough) it keeps one run: the newest of the analyzer branch dev or main
 that has both reports and a verification of all findings. A newer one replaces it under the same file names, so
-that links to the reports stay valid. An example stays when the test suite has deleted its run. The workflow
-"6 Sync examples" of appsec-analyzer-test runs this after every scan. Needs Python 3.11 or newer.
+that links to the reports stay valid. An example stays when the test suite has deleted its run. Nothing runs this
+by itself: a person picks the moment and opens a pull request with the result. Needs Python 3.11 or newer.
 """
 
 from __future__ import annotations
@@ -224,7 +224,9 @@ def example(app: str, depth: str, title: str) -> str:
         lines += ["", f"<details><summary><b>Verified findings ({len(dynamic['verified'])})</b></summary>", "",
                   "| Finding | Severity | Weakness |", "|---|---|---|"]
         for finding in dynamic["verified"]:
-            identifier, severity = finding["id"], finding["severity"]
+            identifier = finding["id"]
+            # "High → Critical" for a changed severity; the same level twice is no change.
+            severity = " → ".join(dict.fromkeys(finding["severity"].split(" → ")))
             dot = DOTS.get(severity.split()[-1], "")
             # The report shows T-007 as F-007 and keeps t-007 as the address.
             lines.append(f"| [{identifier.replace('T-', 'F-', 1)}]({annotated}#{identifier.lower()}) "

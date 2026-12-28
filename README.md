@@ -13,30 +13,31 @@ A deliberately vulnerable web shop for security training. TypeScript, Express, A
 
 | | Result | Runtime, cost | Open |
 |---|---|---|---|
-| **Dynamic verification**<br>AppSec Verifier `2c58e649` | **16 verified**<br>30 confirmed in code · 14 weakness only · 2 undecided · 14 not tested · 64 unsupported or incomplete | 2 h 00 min<br>$13.53 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html)** |
-| **Static assessment**<br>AppSec Analyzer `ac576586` | **140 findings**<br>🔴 6 Critical · 🟠 62 High · 🟡 70 Medium · 🔵 2 Low | 49 min<br>$24.82 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html)**<br>[Diagrams (42)](juice-shop/diagrams/standard/README.md) · [YAML](juice-shop/appsec-assessment-juice-shop-standard.yaml) · [SARIF](juice-shop/appsec-assessment-juice-shop-standard.sarif.json) |
-| **Dependencies**<br>OSV-Scanner | **1,679 package versions**<br>no reported malware · 27 packages with known vulnerabilities to update ([F-172](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html#f-172)) | | [SBOM](juice-shop/sbom-juice-shop-standard.cdx.json) |
+| **Dynamic verification**<br>AppSec Verifier `445e7aa7` | **17 verified**<br>27 confirmed in code · 12 weakness only · 1 undecided · 8 not tested · 60 unsupported or incomplete | 2 h 00 min<br>$13.08 | **[Report with test results](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html)** |
+| **Static assessment**<br>AppSec Analyzer `5917f920` | **125 findings**<br>🔴 7 Critical · 🟠 56 High · 🟡 62 Medium | 50 min<br>$23.99 | **[Report](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html)**<br>[Diagrams (40)](juice-shop/diagrams/standard/README.md) · [YAML](juice-shop/appsec-assessment-juice-shop-standard.yaml) · [SARIF](juice-shop/appsec-assessment-juice-shop-standard.sarif.json) |
+| **Dependencies**<br>OSV-Scanner | **1,679 package versions**<br>no reported malware · 27 packages with known vulnerabilities to update ([F-144](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.html#f-144)) | | [SBOM](juice-shop/sbom-juice-shop-standard.cdx.json) |
 
-<details><summary><b>Verified findings (16)</b></summary>
+<details><summary><b>Verified findings (17)</b></summary>
 
 | Finding | Severity | Weakness |
 |---|---|---|
-| [F-003](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-003) | 🔴 Critical | SQL injection in product search query — routes/search.ts:23 |
-| [F-012](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-012) | 🔴 Critical | SQL injection in login query enables authentication bypass — routes/login.ts:34 |
-| [F-035](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-035) | 🟠 High | NoSQL JavaScript injection in product — routes/showProductReviews.ts:36 |
-| [F-036](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-036) | 🟠 High | NoSQL &#36;where injection in order tracking and product reviews |
-| [F-037](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-037) | 🟠 High | NoSQL JavaScript injection in order tracking lookup — routes/trackOrder.ts:18 |
-| [F-038](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-038) | 🟠 High | NoSQL operator injection and missing — routes/updateProductReviews.ts:18 |
-| [F-106](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-106) | 🟡 Medium | NoSQL selector injection in review update — routes/updateProductReviews.ts:17 |
-| [F-043](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-043) | 🟠 High | DOM XSS — search-result.component.ts:146 |
-| [F-058](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-058) | 🔴 High → Critical | Stored username evaluated with eval on profile page — routes/userProfile.ts:65 |
-| [F-046](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-046) | 🟠 High | Unauthenticated memories listing exposes user records — routes/memory.ts:24 |
-| [F-074](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-074) | 🟠 High | Product update route PUT /api/Products/:id registered without authorization |
-| [F-114](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-114) | 🟠 Medium → High | Application configuration exposed by admin route — routes/appConfiguration.ts:15 |
-| [F-116](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-116) | 🟡 Medium | Unauthenticated access to server logs and key files — server.ts:306 |
-| [F-029](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-029) | 🟠 High | Request body controls render layout path on data — routes/dataErasure.ts:104 |
-| [F-039](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-039) | 🟠 High | Input compiled as template source — routes/userProfile.ts:90 |
-| [F-078](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-078) | 🔴 High → Critical | Stored username injected into compiled pug template — routes/userProfile.ts:90 |
+| [F-011](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-011) | 🔴 Critical | SQL injection in login credential query — routes/login.ts:34 |
+| [F-002](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-002) | 🔴 Critical | SQL injection in product search query — routes/search.ts:23 |
+| [F-034](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-034) | 🔴 Critical | SQL injection in product search query — routes/search.ts:23 |
+| [F-012](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-012) | 🔴 Critical | Code execution — routes/userProfile.ts:65 |
+| [F-048](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-048) | 🟠 High | Unauthenticated directory listing of keys and access logs — server.ts:300 |
+| [F-072](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-072) | 🟠 High | Server log files are served without authentication or role check — server.ts:306 |
+| [F-062](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-062) | 🟠 High | Any authenticated user can read any user record by ID — server.ts:395 |
+| [F-081](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-081) | 🟠 High | Authentication details exposed to any — routes/authenticatedUsers.ts:12 |
+| [F-076](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-076) | 🟠 High | Any authenticated user can list all complaints — server.ts:411 |
+| [F-075](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-075) | 🟠 High | Missing authorization on product update and basket item routes |
+| [F-077](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-077) | 🟠 High | Product update route lacks authentication and role check — server.ts:538 |
+| [F-045](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-045) | 🔴 High → Critical | Request-controlled layout and path enable local file read |
+| [F-040](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-040) | 🔴 High → Critical | NoSQL JavaScript predicate injection — routes/showProductReviews.ts:36 |
+| [F-041](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-041) | 🟠 High | NoSQL JavaScript injection in &#36;where predicates |
+| [F-096](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-096) | 🟠 Medium → High | NoSQL operator injection in review update — routes/updateProductReviews.ts:18 |
+| [F-043](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-043) | 🟠 High | DOM XSS from search query parameter — search-result.component.ts:146 |
+| [F-107](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-standard.annotated.html#t-107) | 🟠 Medium → High | Stored XSS — administration.component.ts:74 |
 
 </details>
 
@@ -62,7 +63,7 @@ A deliberately vulnerable web shop for security training. TypeScript, Express, A
 | [F-038](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-038) | 🟠 High | NoSQL &#36;where JavaScript injection in product — routes/showProductReviews.ts:36 |
 | [F-040](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-040) | 🟠 High | NoSQL operator injection enables mass review — routes/updateProductReviews.ts:18 |
 | [F-109](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-109) | 🟠 Medium → High | Request-controlled predicate in multi-update — routes/updateProductReviews.ts:17 |
-| [F-061](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-061) | 🔴 Critical → Critical | Stored username evaluated with eval on profile page — routes/userProfile.ts:65 |
+| [F-061](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-061) | 🔴 Critical | Stored username evaluated with eval on profile page — routes/userProfile.ts:65 |
 | [F-062](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-062) | 🔴 High → Critical | Server-side eval of stored username on profile page — routes/userProfile.ts:65 |
 | [F-052](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-052) | 🟠 High | Unauthenticated access to server access logs — server.ts:306 |
 | [F-071](https://appsec-foundry.github.io/appsec-analyzer-examples/juice-shop/appsec-assessment-juice-shop-thorough.annotated.html#t-071) | 🟠 High | Access logs served to unauthenticated callers — server.ts:306 |
@@ -160,4 +161,4 @@ Severities with an arrow, such as High → Critical, were changed by the test re
 
 ## Where the examples come from
 
-The [test suite](https://github.com/matthiasrohr/appsec-analyzer-test) runs the assessments. After a scan, its workflow `6 Sync examples` replaces an example when there is a newer run with a full verification, separately for the depths standard and thorough. `examples.toml` lists the applications. By hand: `./update-examples.py --results <test suite>/results`.
+The runs come from the [test suite](https://github.com/matthiasrohr/appsec-analyzer-test). `./update-examples.py --results <test suite>/results` takes the newest runs with a full verification over, separately for the depths standard and thorough, and the result is reviewed in a pull request. `examples.toml` lists the applications.

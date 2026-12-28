@@ -1,5 +1,5 @@
 # The applications in this repository, in the order of the README.
-# To add one, add a section; the next sync takes its newest runs over.
+# To add one, add a section; the next run of update-examples.py takes its newest runs over.
 #
 #   [name]   the application's name in results/ of matthiasrohr/appsec-analyzer-test
 #   title    heading in the README
